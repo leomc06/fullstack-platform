@@ -1,0 +1,81 @@
+services:
+
+  postgres_db:
+
+    image: postgres:17
+
+    container_name: postgres_full
+
+    environment:
+
+      POSTGRES_USER: adminfull
+
+      POSTGRES_PASSWORD: fullsenha
+
+      POSTGRES_DB: fullstackdb
+
+    ports:
+
+      - "5450:5432"
+
+    volumes:
+
+      - postgres_full_data:/var/lib/postgresql/data
+
+
+  redis_cache:
+
+    image: redis
+
+    container_name: redis_full
+
+    ports:
+
+      - "6380:6379"
+
+
+  backend:
+
+    build: ./backend
+
+    container_name: backend_full
+
+    ports:
+
+      - "3000:3000"
+
+    depends_on:
+
+      - postgres_db
+
+      - redis_cache
+
+    env_file:
+
+      - ./backend/.env
+
+
+  nginx:
+
+    image: nginx
+
+    container_name: nginx_full
+
+    ports:
+
+      - "8080:80"
+
+    volumes:
+
+      - ./frontend:/usr/share/nginx/html
+
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+
+    depends_on:
+
+      - backend
+
+
+volumes:
+
+  postgres_full_data:
